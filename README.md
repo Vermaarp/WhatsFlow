@@ -149,6 +149,51 @@ In Shopify admin → **Apps** → **Flow** → **Create workflow**:
 
 Every send is tracked in the **Logs** tab with status, error, and Meta message ID.
 
+## Run with Docker
+
+The easiest way to self-host on your own server (VPS, home lab, Coolify, Dokploy, Railway, Fly.io, etc.).
+
+### Option A — `docker compose` (recommended)
+
+```bash
+cp .env.example .env.local
+# edit .env.local: set ADMIN_PASSWORD + Upstash keys
+docker compose up -d --build
+```
+
+Open [http://localhost:3000](http://localhost:3000). Logs: `docker compose logs -f`. Stop: `docker compose down`.
+
+### Option B — plain `docker`
+
+```bash
+# build
+docker build -t whatsflow .
+
+# run
+docker run -d --name whatsflow --restart unless-stopped -p 3000:3000 \
+  -e ADMIN_PASSWORD=change-me \
+  -e UPSTASH_REDIS_REST_URL=https://... \
+  -e UPSTASH_REDIS_REST_TOKEN=... \
+  whatsflow
+```
+
+### Behind a reverse proxy (Caddy example)
+
+```caddy
+whatsflow.example.com {
+  reverse_proxy localhost:3000
+}
+```
+
+(Nginx/Traefik work the same way — just forward to port 3000.)
+
+### Image details
+
+- Base: `node:20-alpine` (small, ~150MB final image)
+- Multi-stage build using Next.js **standalone** output (no `node_modules` in the final image)
+- Runs as non-root user `nextjs` (uid 1001)
+- Exposes port `3000`
+
 ## Local development
 
 ```bash

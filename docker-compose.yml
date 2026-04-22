@@ -1,0 +1,10 @@
+services:
+  whatsflow:
+    build: .
+    image: whatsflow:latest
+    container_name: whatsflow
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.local
